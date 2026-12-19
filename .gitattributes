@@ -1,2 +1,6 @@
 # Files read out of the camera firmware: kept byte for byte, so no checkout changes their line endings.
 windows/tools/reference/** -text
+# Launchers have one line ending on every system: CRLF for Windows .cmd files, LF for macOS scripts.
+*.cmd text eol=crlf
+*.command text eol=lf
+*.sh text eol=lf
