@@ -45,9 +45,11 @@ All the steps go to the camera in ONE USB connection (one_session.py): no unplug
                  (the encoder step of 2026-11-20: B pictures, headers 3840x2160)
     --no-meta    the encoder step without the header size (headers 3840x2160, as before 2026-11-24)
     --dry-run    show what would be sent       --selftest   each step's self-test on a simulated camera
+    --doctor     check this PC's setup (Python, USB library, pinned helper files, camera on USB); nothing is sent
 """
 import argparse
 import hashlib
+import importlib
 import json
 import re
 import subprocess
@@ -863,13 +865,90 @@ def ibisroll_standalone(putback, argv):
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
 
+def all_pinned_steps():
+    """Every pinned helper step this script can use: states, PAL pictures and standalone actions, without duplicates."""
+    found = {}
+
+    def add(step):
+        if (isinstance(step, tuple) and len(step) == 5 and isinstance(step[0], int) and isinstance(step[1], str)
+                and isinstance(step[2], str) and len(step[2]) == 64):
+            found[(step[0], step[1], step[2])] = step
+
+    for st in STATES.values():
+        for step in st["steps"]:
+            add(step)
+            if step[1] in PAL:
+                add(PAL[step[1]])
+    for step in (DDX_CAVE, DDX_CAVE_PB, DDX_COMMIT, DDX_COMMIT_PB, BIG6, BIG6_PB, DSQ_MENU, IBIS_ROLL_LOCK, IBIS_ROLL_LOCK_PB):
+        add(step)
+    for nrv, nrs, lim in ((True, True, False), (True, True, True)):
+        for putback in (False, True):
+            for step in nr_steps(nrv, nrs, lim, putback=putback):
+                add(step)
+    return list(found.values())
+
+
+def doctor():
+    """Check this PC's setup. Local checks only; nothing is sent to any device. Exit code 1 if a local check fails."""
+    say("Doctor for the Sony A7 IV open gate test kit (firmware %s)" % FIRMWARE)
+    say("-" * 78)
+    failed = 0
+
+    def ok(label, detail=""):
+        say("PASS  %s%s" % (label, ": " + detail if detail else ""))
+
+    def bad(label, detail=""):
+        nonlocal failed
+        failed += 1
+        say("FAIL  %s%s" % (label, ": " + detail if detail else ""))
+
+    py = "%d.%d.%d (%s)" % (sys.version_info[0], sys.version_info[1], sys.version_info[2], sys.executable)
+    if sys.version_info < (3, 9):
+        bad("Python", py + "; version 3.9 or later is needed")
+    else:
+        ok("Python", py)
+
+    for module, package, setup in (("usb", "pyusb", "setup"), ("Cryptodome", "pycryptodomex", "setup")):
+        try:
+            importlib.import_module(module)
+            ok("Python package", "%s is installed" % package)
+        except Exception as exc:
+            bad("Python package %s" % package, "%s. Run the %s script of your system first." % (exc, setup))
+
+    steps = all_pinned_steps()
+    try:
+        check_libraries(steps)
+        ok("Pinned helper libraries", "%d files are present and match their SHA-256" % len(steps))
+    except SystemExit as exc:
+        bad("Pinned helper libraries", str(exc))
+
+    try:
+        state = usb_state()
+    except SystemExit as exc:
+        bad("USB check", str(exc))
+    else:
+        if state == "drive":
+            ok("Camera on USB", "seen as a mass-storage device (Mass Storage mode), ready")
+        elif state == "service":
+            ok("Camera on USB", "seen in service mode")
+        else:
+            say("NOTE  No Sony camera seen on USB yet. Connect it, turn it on with the dial on stills, and set USB Connection Mode")
+            say("      to Mass Storage. On Windows, do the Zadig libusb-win32 step if that driver is not installed yet.")
+    say("NOTE  The camera must show firmware %s (Menu > Setup > Version). The apply asks you to type it and stops on anything else." % FIRMWARE)
+    say()
+    if failed:
+        say("Doctor found %d problem(s). Nothing was sent to any device." % failed)
+        raise SystemExit(1)
+    say("Doctor: all local checks passed. Nothing was sent to any device.")
+
+
 KNOWN_OPTIONS = set("""
     --real57 --si --si-hevc --hevc25 --size --hevc-gop1 --hevc-gop1-intrarc --hevc-gop1-bits
     --old-lcd --rate100 --no-meta --two-units --no-cycle --no-lcd32
     --nr-off --nrv-off --nrs-off --lim28-off --nr-off-only --nr-putback --nr-on
     --dsq-menu --ddx-fix --no-ddx-fix --ddx-fix-only --big6-only --big6-putback
     --ddx-fix-putback --big6 --ibis-roll-lock --ibis-roll-lock-only --ibis-roll-lock-putback
-    --replug --ntsc --pal --dry-run --selftest --help -h
+    --replug --ntsc --pal --dry-run --selftest --doctor --help -h
 """.split())
 
 
@@ -882,6 +961,8 @@ def main():
         name = tok.split("=", 1)[0]
         if name.startswith("-") and name not in KNOWN_OPTIONS:
             raise SystemExit("Unknown option %s: not an option of this kit. Nothing was sent." % name)
+    if "--doctor" in sys.argv[1:]:
+        return doctor()
     if "--ibis-roll-lock-only" in sys.argv[1:] or "--ibis-roll-lock-putback" in sys.argv[1:]:
         if "--ibis-roll-lock-only" in sys.argv[1:] and "--ibis-roll-lock-putback" in sys.argv[1:]:
             raise SystemExit("--ibis-roll-lock-only and --ibis-roll-lock-putback do not go together. Nothing was sent.")
@@ -953,6 +1034,7 @@ def main():
     ap.add_argument("--pal", action="store_true", help="the camera's NTSC/PAL Selector is on PAL (25p, XAVC S 4K): step 2 is the design for drive mode 0x880 (F965)")
     ap.add_argument("--dry-run", action="store_true", help="show what each step would send, on a simulated camera; nothing is sent")
     ap.add_argument("--selftest", action="store_true", help="run each step's self-test on a simulated camera; nothing is sent")
+    ap.add_argument("--doctor", action="store_true", help="check Python, the USB library, the pinned helper libraries and the camera's USB state; nothing is sent")
     args = ap.parse_args()
     if sum(bool(x) for x in (args.test, args.hs_only, args.real57, args.size)) > 1:
         raise SystemExit("--test, --hs-only, --real57 and --size do not go together. Nothing was sent.")
