@@ -1,5 +1,5 @@
 #!/bin/bash
-# Shared by open_gate_4k.command and open_gate_5.7k.command: runs the Windows kit's own tools with this folder's Python.
+# Shared by the macOS launchers: runs the Windows kit's own tools with this folder's Python.
 # macOS keeps its own mass-storage driver on the camera, and only root may take the camera over from it, so a live
 # run goes through sudo. --dry-run and --selftest send nothing and run without it.
 cd "$(dirname "$0")" || exit 1
