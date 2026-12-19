@@ -105,6 +105,19 @@ macos/open_gate_4k.command and macos/open_gate_5.7k.command: the same two, on a 
 <p>A window with the same two applies and their options as buttons and boxes: "windows/open_gate_window.cmd" or "macos/open_gate_window.command", after the setup script. It runs the same scripts as the launchers, and shows the command line it runs. The firmware version and YES questions come up as dialogs. On a Mac it asks for your password for the apply, as the .command launchers do. See desktop/README.md, which also explains how to build a packaged app.</p>
 
 
+<h3>Autofocus tracking with open gate</h3>
+<p>This kit does not add new autofocus features. It only changes the open-gate picture, encoder and rear-screen settings in memory. The camera keeps its own autofocus features while open gate is applied.</p>
+<p>These A7 IV features are worth setting before an open-gate shoot (menu names can differ a little by firmware and menu language):</p>
+<ul>
+  <li><b>Movie focus:</b> Focus &gt; AF/MF &gt; Focus Mode: <i>Continuous AF</i>. Set Focus &gt; Face/Eye AF &gt; <i>Face/Eye Prior. in AF</i> to <i>On</i>, and choose <i>Face/Eye Subject</i> (Human, Animal or Bird) for what you shoot.</li>
+  <li><b>Movie focus area:</b> Focus &gt; Focus Area: <i>Wide</i> or <i>Zone</i>. The <i>Tracking</i> focus areas are for stills only. Newer A7 IV firmware adds <i>Spot XL</i> and <i>Custom 1</i> to <i>Custom 3</i> focus areas, and the same Tracking areas.</li>
+  <li><b>Touch tracking:</b> Setup &gt; Touch Operation &gt; Touch Panel Settings &gt; Shooting Screen: turn on <i>Touch Operation</i> and the shooting screen, and set <i>Touch Func. in Shooting</i> to <i>Touch Tracking</i>. Tap the subject on the rear screen to start tracking; tap again or press the center of the control wheel to cancel.</li>
+  <li><b>Movie focus moves:</b> Focus &gt; AF/MF &gt; <i>AF Transition Speed</i> (how fast focus moves to a new target) and <i>AF Subj. Shift Sensitivity</i> (how easily it gives up the current subject).</li>
+  <li><b>Stills:</b> Focus &gt; AF/MF &gt; <i>AF Tracking Sensitivity</i>, and Focus &gt; Focus Area &gt; a <i>Tracking</i> area, with <i>Continuous AF</i>.</li>
+</ul>
+<p>When you test open gate, check that the focus frames stay on the 3:2 rear screen and that Touch Tracking follows a moving subject in movie mode. Test 4K and 5.7K, and try the C3 de-squeeze cycle. If a tracking box is missing, check that the touch function is still set to Touch Tracking and that the rear-screen steps are applied (not <em>--old-lcd</em>). Report what worked with the camera_private session folder.</p>
+
+
 <h3>Check your setup first (optional)</h3>
 <p><em>--doctor</em> checks this PC before an apply: Python version, the USB library, the pinned helper files (their SHA-256) and whether a Sony camera is on USB. It sends nothing. Use the kit's own Python: <code>windows\.venv\Scripts\python.exe windows\tools\camera_tests\CT6_memory_read_check\open_gate_apply.py --doctor</code> on Windows, or <code>macos/.venv/bin/python windows/tools/camera_tests/CT6_memory_read_check/open_gate_apply.py --doctor</code> on a Mac.</p>
 
@@ -166,6 +179,7 @@ Built is not tested, and emulated is not run on a camera. This table says what h
 | Noise reduction off (temporal + spatial, and LIM28) | Emulation only | Not yet run on a camera. |
 | One USB connection for all steps | Simulated camera tests | The mechanism has run on an A7 IV and an FX2 in other kits; this kit's build has not run on a camera yet. |
 | JIRITSU mount fallback | Simulated camera tests | Not stated as run on a camera. |
+| Autofocus tracking | A7 IV's own AF features | This kit does not add new autofocus features. See "Autofocus tracking with open gate" above. |
 
 The automated tests cover the launchers, every launcher's `--selftest`, the option guard, `--doctor`, the pinned design files and the version check. Run them with `python -m unittest discover -s tests`; CI runs them on each push. `python tools/bump_version.py --check` checks that every file carries the same kit version and build id.
 
