@@ -7,7 +7,7 @@
 <br />
 <p>For the Sony A7 IV on firmware 6.02. Writes <b>temporary settings</b> into the camera's memory <b>only</b>; a cold boot (battery out for a few seconds) returns it to stock.</p>
 
-<p>This may also return to stock if you turn the camerra off for more than a few seconds without pulling the battery. If you want to record open gate out in the field, use the Android version to setup the camera before you shoot</p>
+<p>This may also return to stock if you turn the camera off for more than a few seconds without pulling the battery. If you want to record open gate out in the field, use the Android version to setup the camera before you shoot</p>
 
 <p>android/A7IV-OpenGate.apk: the phone app (USB-C to the camera) both 4K and 5.7K options.<br />
 windows/open_gate_4k.cmd: 4K open gate, 3840x2560, rear screen 3:2, C3 de-squeeze preview cycle.<br />
@@ -39,9 +39,9 @@ macos/open_gate_4k.command and macos/open_gate_5.7k.command: the same two, on a 
 
 <p>Inside Zadig select list devices so its ticked, untick and re-tick if necessary, select the camera (probably ILCE-7M4) and replace the driver with libusb32. Once that is done the install scripts will work.</p>
 
-<p>Open up a CMD Window, run setup, then ren which ever open gate version you want.</p>
+<p>Open up a CMD Window, run setup, then run whichever open gate version you want.</p>
 
-<p>Currently they both use 100mbps stock at the moment which needs to be increased for 5.7K.</p>
+<p>4K keeps the camera's own bit rate; 5.7K raises it to 300 Mbps (use a fast card; --rate100 keeps the menu's bit rate).</p>
 
 <p>You will need to re-enter "Image Transfer (MSC)" multiple times until the script is finished, just push the circle button on the back of the camera each time it comes back up until it's complete.</p>
 
@@ -63,6 +63,8 @@ macos/open_gate_4k.command and macos/open_gate_5.7k.command: the same two, on a 
 
 
 <h3>Android</h3>
+<p><b>App 2.4 (2026-12-10):</b> the <i>Size</i> and <i>Recording format</i> choices show as a list, so a row is no longer crushed on phones.</p>
+
 <p><b>App 1.9 (2026-11-29): USB fix.</b> The app now sends every USB write to the camera in pieces of 16 KB, as a PC does. Before, a phone often failed to send the larger programs (about 50 KB) in one go: the run stopped with "The write got no answer" and the camera dropped off USB (seen on an A7S III tester's phone). The camera receives exactly the same data, and the kit's files are unchanged. Not run on a phone yet.</p>
 
 <p><b>App 1.8 (2026-11-29): new screen.</b> It scrolls at any text size, with <i>Setup</i> and <i>Log</i> tabs; <i>Self-test</i>, <i>Dry run</i>, <i>USB devices</i> and <i>Export logs</i> are under <i>Tools</i>; a run shows its last line, whether the camera is on USB and then the result in a bar at the bottom, and <i>Share zip</i> sends the exported logs from the phone. The buttons run the same steps as before.</p>
@@ -90,7 +92,7 @@ macos/open_gate_4k.command and macos/open_gate_5.7k.command: the same two, on a 
 <p>To put it on a key: MENU &gt; Setup &gt; Custom Key (movie or stills), any key other than C3, page Display Option. After a cold boot the key stays assigned but does nothing until you apply again.</p>
 <p>It needs the rear-screen steps, so it does not combine with <em>--no-lcd32</em>, <em>--no-cycle</em> or <em>--old-lcd</em>. On the command line it is <em>--dsq-menu</em>; in the app and the desktop window it is the "De-Squeeze Display menu" box.</p>
 <p>An earlier build of this menu, with seven of these choices in movie only, works on the camera. This build has nine choices and also works in stills. It has not run on a camera yet.</p>
-<p>Each launcher shows the kit's version when it starts (kit 1.7), and the app shows its version under the title.</p>
+<p>Each launcher shows the kit's version when it starts (kit 2.3), and the app shows its version under the title.</p>
 
 
 <h3>Big 6 Home Screen (optional, kit 2.2; works on an A7 IV)</h3>

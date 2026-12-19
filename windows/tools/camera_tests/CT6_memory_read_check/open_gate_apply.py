@@ -863,10 +863,25 @@ def ibisroll_standalone(putback, argv):
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
 
+KNOWN_OPTIONS = set("""
+    --real57 --si --si-hevc --hevc25 --size --hevc-gop1 --hevc-gop1-intrarc --hevc-gop1-bits
+    --old-lcd --rate100 --no-meta --two-units --no-cycle --no-lcd32
+    --nr-off --nrv-off --nrs-off --lim28-off --nr-off-only --nr-putback --nr-on
+    --dsq-menu --ddx-fix --no-ddx-fix --ddx-fix-only --big6-only --big6-putback
+    --ddx-fix-putback --big6 --ibis-roll-lock --ibis-roll-lock-only --ibis-roll-lock-putback
+    --replug --ntsc --pal --dry-run --selftest --help -h
+""".split())
+
+
 def main():
     for line in CREDIT:                                                     # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
         say(line)
     say()
+    # A standalone mode ignores options it does not use, so refuse unknown options here first.
+    for tok in sys.argv[1:]:
+        name = tok.split("=", 1)[0]
+        if name.startswith("-") and name not in KNOWN_OPTIONS:
+            raise SystemExit("Unknown option %s: not an option of this kit. Nothing was sent." % name)
     if "--ibis-roll-lock-only" in sys.argv[1:] or "--ibis-roll-lock-putback" in sys.argv[1:]:
         if "--ibis-roll-lock-only" in sys.argv[1:] and "--ibis-roll-lock-putback" in sys.argv[1:]:
             raise SystemExit("--ibis-roll-lock-only and --ibis-roll-lock-putback do not go together. Nothing was sent.")
